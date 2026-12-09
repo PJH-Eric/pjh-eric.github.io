@@ -1,0 +1,39 @@
+name: IndexNow public game updates
+on:
+  workflow_run:
+    workflows: ["佈署到 GitHub Pages"]
+    branches: [main]
+    types: [completed]
+  schedule:
+    - cron: '43 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: game-island-indexnow
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/indexnow.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/indexnow.json
+          key: indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            indexnow-v1-
+      - run: node scripts/indexnow.cjs .cache/indexnow.json
+      - uses: actions/cache/save@v4
+        with:
+          path: .cache/indexnow.json
+          key: indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}

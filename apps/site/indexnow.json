@@ -1,0 +1,32 @@
+{
+  "key": "daa1e90ea0366c42bba0215e0031633fe69c23f830c06b0e",
+  "publicPaths": [
+    "/",
+    "/game-lobby/",
+    "/flip-match/",
+    "/sudoku/",
+    "/whack-a-mole/",
+    "/fruit-link/",
+    "/stair-kids/",
+    "/draw-guess/",
+    "/richman/",
+    "/bomb-squad/",
+    "/rainbow-bubble/",
+    "/pool-duel/",
+    "/curling-duel/",
+    "/reversi/",
+    "/amaze-go/",
+    "/pinball-hoops/",
+    "/maze-roll/",
+    "/house-stack/",
+    "/snake-3d/",
+    "/domino-push/",
+    "/guess-ab/",
+    "/angel-strategy/",
+    "/pipe-connect/",
+    "/ultimate-code/",
+    "/merge-zoo/",
+    "/schulte-table/",
+    "/dot-garden/"
+  ]
+}

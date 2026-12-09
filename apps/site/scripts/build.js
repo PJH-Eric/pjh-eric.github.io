@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const ORIGIN = 'https://pjh-eric.github.io/';
 const SUPPORT_URL = 'https://portaly.cc/pjh-eric/support';
+const { key: indexNowKey } = require('../indexnow.json');
 const SITE_NAME = '遊戲小小島';
 const SHARE_IMAGE = {
   file: 'og-island-night.jpg',
@@ -122,6 +123,7 @@ ${verification}<link rel="canonical" href="${esc(cfg.siteUrl)}"><meta name="robo
     'sitemap.xml': '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       [...seen].map(url => '  <url><loc>' + esc(url) + '</loc></url>').join('\n') + '\n</urlset>\n',
     '404.html': '<!doctype html><html lang="zh-Hant"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>找不到這個頁面</title><h1>找不到這個頁面</h1><p><a href="' + esc(cfg.lobbyUrl) + '">回遊戲大廳</a></p></html>\n',
+    [indexNowKey + '.txt']: indexNowKey + '\n',
     '.nojekyll': ''
   };
 }
