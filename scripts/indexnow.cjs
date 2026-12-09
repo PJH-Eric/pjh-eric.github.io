@@ -3,19 +3,21 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const metadata = require('../apps/site/indexnow.json');
-const origin = 'https://pjh-eric.github.io';
+const external = process.argv.includes('--bad-mood') ? metadata.badMood : null;
+const origin = external?.origin ?? 'https://pjh-eric.github.io';
+const ownershipKey = external?.key ?? metadata.key;
 const eligiblePath = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?$/;
 const blocked = new Set(['/shoot-balloon/', '/bad-mood/', '/ice-duel/', '/admin/', '/api/', '/join/', '/rooms/', '/invite/']);
 const sha = /^[a-f0-9]{64}$/;
-const validKey = /^[a-f0-9]{48}$/;
-if (!validKey.test(metadata.key)) throw Error('Invalid public IndexNow verification key');
-const keyPath = '/' + metadata.key + '.txt';
+const validKey = /^[a-f0-9]{32,48}$/;
+if (!validKey.test(ownershipKey)) throw Error('Invalid public IndexNow verification key');
+const keyPath = '/' + ownershipKey + '.txt';
 
 function candidate(value) {
   try {
     const url = new URL(value);
     return url.origin === origin && !url.username && !url.password && !url.search && !url.hash &&
-      eligiblePath.test(url.pathname) && !blocked.has(url.pathname) ? url.href : null;
+      (external ? url.pathname === '/' : eligiblePath.test(url.pathname) && !blocked.has(url.pathname)) ? url.href : null;
   } catch { return null; }
 }
 
@@ -65,13 +67,16 @@ async function main() {
         Object.entries(saved).some(([u, h]) => !candidate(u) || !sha.test(h))) throw Error('Invalid IndexNow state');
     before = saved;
   }
-  const [key, sitemap, registry] = await Promise.all([
-    read(origin + keyPath, /^text\/plain/i),
-    read(origin + '/sitemap.xml', /xml/i),
-    read(origin + '/game-lobby/config/games.json', /json/i),
-  ]);
-  if (key.body.trim() !== metadata.key) throw Error('Public ownership file did not match');
-  const targets = collectCandidates(sitemap.body, JSON.parse(registry.body));
+  const key = await read(origin + keyPath, /^text\/plain/i);
+  if (key.body.trim() !== ownershipKey) throw Error('Public ownership file did not match');
+  let targets = [origin + '/'];
+  if (!external) {
+    const [sitemap, registry] = await Promise.all([
+      read(origin + '/sitemap.xml', /xml/i),
+      read(origin + '/game-lobby/config/games.json', /json/i),
+    ]);
+    targets = collectCandidates(sitemap.body, JSON.parse(registry.body));
+  }
   const current = {};
   let failures = 0;
   for (let i = 0; i < targets.length; i += 4) {
@@ -90,7 +95,7 @@ async function main() {
     const response = await fetch('https://api.indexnow.org/indexnow', {
       method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
       redirect: 'error', signal: AbortSignal.timeout(10000),
-      body: JSON.stringify({ host: new URL(origin).hostname, key: metadata.key, keyLocation: origin + keyPath, urlList: urls }),
+      body: JSON.stringify({ host: new URL(origin).hostname, key: ownershipKey, keyLocation: origin + keyPath, urlList: urls }),
     });
     await response.body?.cancel();
     if (![200, 202].includes(response.status)) throw Error('IndexNow HTTP ' + response.status + '; retaining old baseline');

@@ -17,6 +17,14 @@ jobs:
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: game-island
+            flags: ''
+          - site: bad-mood
+            flags: --bad-mood
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,11 +37,11 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: .cache/indexnow.json
-          key: indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: indexnow-v1-${{ matrix.site }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            indexnow-v1-
-      - run: node scripts/indexnow.cjs .cache/indexnow.json
+            indexnow-v1-${{ matrix.site }}-
+      - run: node scripts/indexnow.cjs .cache/indexnow.json ${{ matrix.flags }}
       - uses: actions/cache/save@v4
         with:
           path: .cache/indexnow.json
-          key: indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: indexnow-v1-${{ matrix.site }}-${{ github.run_id }}-${{ github.run_attempt }}

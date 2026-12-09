@@ -28,5 +28,9 @@
     "/merge-zoo/",
     "/schulte-table/",
     "/dot-garden/"
-  ]
+  ],
+  "badMood": {
+    "origin": "https://bad-mood-mocha.vercel.app",
+    "key": "b2557a7725cb473ab0c90d8697afd965"
+  }
 }
