@@ -154,15 +154,9 @@
   "shoot-balloon": {
     "node scripts/browser-check.js": {
       "count": 116
-    },
-    "node scripts/shots.js": {
-      "count": null
     }
   },
   "maze-roll": {
-    "node scripts/ball-shots.js": {
-      "count": null
-    },
     "node scripts/e2e-local.js": {
       "count": null
     },
@@ -175,16 +169,10 @@
     "node scripts/mapzoom.js": {
       "count": null
     },
-    "node scripts/mini-shots.js": {
-      "count": null
-    },
     "node scripts/server-outage-browser-check.cjs": {
       "count": null
     },
     "node scripts/smoke.js": {
-      "count": null
-    },
-    "node scripts/theme-shots.js": {
       "count": null
     }
   },

@@ -49,10 +49,6 @@
       "reason": "同步原專案的上游測試更新（與原專案相同）",
       "sha256": "c39f370c5a22fdd927d92d834c19cd607794ea7641fa1d21e4629d321800e64a"
     },
-    "games/maze-roll/scripts/ball-shots.js": {
-      "reason": "同步原專案的上游測試更新（與原專案相同）",
-      "sha256": "c1a3f0d540c10bf022d633ae795a608e4da0d923c98c7fb871052e438a766e62"
-    },
     "games/maze-roll/scripts/e2e-local.js": {
       "reason": "同步原專案的上游測試更新（與原專案相同）",
       "sha256": "87d46fa83807ac9ea1b2d84b3b0a3a03e92842ea87de6146a23829c93de0a371"
@@ -68,10 +64,6 @@
     "games/maze-roll/scripts/mapzoom.js": {
       "reason": "同步原專案的上游測試更新（與原專案相同）",
       "sha256": "688dbb01d09d695b4ccaed66f5c4498584b31b2c464aec80e610caa73b96a060"
-    },
-    "games/maze-roll/scripts/mini-shots.js": {
-      "reason": "同步原專案的上游測試更新（與原專案相同）",
-      "sha256": "0ecc97add0c1fe2b8903cfafede7d2367de25d944dab5694ce91cea688530aef"
     },
     "games/rainbow-bubble/scripts/browser-check.js": {
       "reason": "同步原專案的上游測試更新（與原專案相同）",
@@ -140,10 +132,6 @@
     "games/house-stack/scripts/layout-audit.js": {
       "reason": "同步原專案的上游測試更新（與原專案相同）",
       "sha256": "37b9364fda83cdac0194ca46f653110a6bf55b7c21e44891828bff1fc4ee9d7e"
-    },
-    "games/house-stack/scripts/screenshots.js": {
-      "reason": "同步原專案的上游測試更新（與原專案相同）",
-      "sha256": "d6e12759820f5fa26d79fb2890fe647f1342af48b6cb470329edd46b31128513"
     },
     "games/house-stack/tests/i18n.js": {
       "reason": "同步原專案的上游測試更新（與原專案相同）",
