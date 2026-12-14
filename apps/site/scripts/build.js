@@ -19,7 +19,7 @@ const STANDALONE_GAMES = [
     imageUrl: ORIGIN + 'merge-zoo/assets/images/cover.webp'
   }
 ];
-const STANDALONE_GAME_URLS = STANDALONE_GAMES.map(game => game.launchUrl);
+
 const root = path.join(__dirname, '..');
 const esc = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -29,10 +29,9 @@ function render(cfg, lobby, lobbyHref = cfg.lobbyUrl) {
   if (!Array.isArray(lobby.games) || !lobby.games.length) throw new Error('games.json 沒有任何遊戲');
   const seen = new Set([cfg.siteUrl, cfg.lobbyUrl]);
   const ids = new Set();
-  for (const url of STANDALONE_GAME_URLS) {
-    if (seen.has(url)) throw new Error('獨立遊戲網址重複：' + url);
-    seen.add(url);
-  }
+  // 已列入大廳的獨立遊戲以大廳設定為準，不重複加入。
+  const lobbyIds = new Set(lobby.games.map(game => game.id));
+  const standaloneGames = STANDALONE_GAMES.filter(game => !lobbyIds.has(game.id));
   for (const game of lobby.games) {
     if (!/^[a-z0-9-]+$/.test(game.id) || game.launchUrl !== ORIGIN + game.id + '/' ||
         !game.title || !game.description || game.imageUrl !== game.launchUrl + 'assets/images/cover.webp' ||
@@ -41,19 +40,19 @@ function render(cfg, lobby, lobbyHref = cfg.lobbyUrl) {
     }
     seen.add(game.launchUrl); ids.add(game.id);
   }
-  for (const game of STANDALONE_GAMES) {
+  for (const game of standaloneGames) {
     if (!/^[a-z0-9-]+$/.test(game.id) || game.launchUrl !== ORIGIN + game.id + '/' ||
-        !game.imageUrl.startsWith(game.launchUrl) || ids.has(game.id)) {
+        !game.imageUrl.startsWith(game.launchUrl) || seen.has(game.launchUrl) || ids.has(game.id)) {
       throw new Error('獨立遊戲設定不正確或重複：' + game.id);
     }
-    ids.add(game.id);
+    seen.add(game.launchUrl); ids.add(game.id);
   }
   const verification = cfg.googleSiteVerification ? '<meta name="google-site-verification" content="' + esc(cfg.googleSiteVerification) + '">' : '';
   const sitemapUrls = [
     cfg.siteUrl + 'sitemap.xml',
     cfg.lobbyUrl + 'sitemap.xml',
     ...lobby.games.map(game => game.launchUrl + 'sitemap.xml'),
-    ...STANDALONE_GAME_URLS.map(url => url + 'sitemap.xml')
+    ...standaloneGames.map(game => game.launchUrl + 'sitemap.xml')
   ];
   const shareUrl = cfg.siteUrl + SHARE_IMAGE.file;
   const siteId = cfg.siteUrl + '#website';
@@ -139,7 +138,7 @@ async function build(env = process.env) {
     lobby = await response.json();
   }
   // 先完成全部驗證與渲染，避免連線或設定錯誤時覆蓋既有產物。
-  const files = render(cfg, lobby);
+  const files = render(cfg, lobby, './game-lobby/');
   fs.writeFileSync(path.join(root, 'robots.txt'), files['robots.txt'], 'utf8');
   writeSite(path.join(root, 'dist'), files);
   console.log('✓ 根網站已建置：' + lobby.games.length + ' 款遊戲');
