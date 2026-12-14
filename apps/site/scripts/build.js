@@ -20,9 +20,6 @@ const STANDALONE_GAMES = [
   }
 ];
 
-// 改名的遊戲：舊網址轉到新網址（轉址頁不列入 sitemap，也不送 IndexNow）。
-const RENAMED_GAMES = { 'ice-duel': 'curling-duel' };
-const redirectPage = to => '<!doctype html><html lang="zh-Hant"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="canonical" href="' + esc(to) + '"><meta http-equiv="refresh" content="0; url=' + esc(to) + '"><title>遊戲已搬家</title><script>location.replace(' + JSON.stringify(to) + ' + location.search + location.hash)</script><p>遊戲已搬到 <a href="' + esc(to) + '">' + esc(to) + '</a></p></html>\n';
 const root = path.join(__dirname, '..');
 const esc = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -126,8 +123,7 @@ ${verification}<link rel="canonical" href="${esc(cfg.siteUrl)}"><meta name="robo
       [...seen].map(url => '  <url><loc>' + esc(url) + '</loc></url>').join('\n') + '\n</urlset>\n',
     '404.html': '<!doctype html><html lang="zh-Hant"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>找不到這個頁面</title><h1>找不到這個頁面</h1><p><a href="' + esc(cfg.lobbyUrl) + '">回遊戲大廳</a></p></html>\n',
     [indexNowKey + '.txt']: indexNowKey + '\n',
-    '.nojekyll': '',
-    ...Object.fromEntries(Object.entries(RENAMED_GAMES).map(([from, to]) => [from + '/index.html', redirectPage(ORIGIN + to + '/')]))
+    '.nojekyll': ''
   };
 }
 
@@ -150,10 +146,7 @@ async function build(env = process.env) {
 
 function writeSite(out, files) {
   fs.mkdirSync(out, { recursive: true });
-  for (const [name, text] of Object.entries(files)) {
-    fs.mkdirSync(path.dirname(path.join(out, name)), { recursive: true });
-    fs.writeFileSync(path.join(out, name), text, 'utf8');
-  }
+  for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(out, name), text, 'utf8');
   for (const name of ['home.css', 'island.svg', 'island-night.webp', 'favicon.svg', 'favicon-96.png', 'favicon.ico', 'apple-touch-icon.png', 'og-image.png', SHARE_IMAGE.file, 'icons/icon-192.png', 'icons/icon-512.png', 'images/games/snake-3d-cover.webp']) {
     fs.mkdirSync(path.dirname(path.join(out, name)), { recursive: true });
     fs.copyFileSync(path.join(root, 'assets', name), path.join(out, name));

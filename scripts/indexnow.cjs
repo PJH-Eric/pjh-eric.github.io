@@ -7,7 +7,7 @@ const external = process.argv.includes('--bad-mood') ? metadata.badMood : null;
 const origin = external?.origin ?? 'https://pjh-eric.github.io';
 const ownershipKey = external?.key ?? metadata.key;
 const eligiblePath = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?$/;
-const blocked = new Set(['/shoot-balloon/', '/bad-mood/', '/ice-duel/', '/admin/', '/api/', '/join/', '/rooms/', '/invite/']);
+const blocked = new Set(['/shoot-balloon/', '/bad-mood/', '/admin/', '/api/', '/join/', '/rooms/', '/invite/']);
 const sha = /^[a-f0-9]{64}$/;
 const validKey = /^[a-f0-9]{32,48}$/;
 if (!validKey.test(ownershipKey)) throw Error('Invalid public IndexNow verification key');
