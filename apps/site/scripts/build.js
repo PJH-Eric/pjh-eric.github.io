@@ -47,6 +47,8 @@ function render(cfg, lobby, lobbyHref = cfg.lobbyUrl) {
     }
     seen.add(game.launchUrl); ids.add(game.id);
   }
+  const informationPages = ['about', 'privacy'];
+  for (const page of informationPages) seen.add(cfg.siteUrl + page + '/');
   const verification = cfg.googleSiteVerification ? '<meta name="google-site-verification" content="' + esc(cfg.googleSiteVerification) + '">' : '';
   const sitemapUrls = [
     cfg.siteUrl + 'sitemap.xml',
@@ -112,12 +114,19 @@ ${verification}<link rel="canonical" href="${esc(cfg.siteUrl)}"><meta name="robo
         <a class="lobby-link" href="${esc(lobbyHref)}">進入遊戲大廳 <span aria-hidden="true">→</span></a>
         <a class="support-link" href="${SUPPORT_URL}" aria-label="贊助遊戲小小島"><span aria-hidden="true">♥</span> 贊助</a>
       </div>
+      <nav class="cover-information" aria-label="網站資訊">
+        <a href="/about/">關於小小島與聯絡我們</a>
+        <a href="/privacy/">隱私權政策</a>
+      </nav>
     </div>
   </main>
 </body></html>
 `;
   return {
     'index.html': html,
+    'about/index.html': fs.readFileSync(path.join(root, 'pages', 'about.html'), 'utf8'),
+    'privacy/index.html': fs.readFileSync(path.join(root, 'pages', 'privacy.html'), 'utf8'),
+    'ads.txt': fs.readFileSync(path.join(root, 'ads.txt'), 'utf8'),
     'robots.txt': 'User-agent: *\nAllow: /\n\n' + sitemapUrls.map(url => 'Sitemap: ' + url).join('\n') + '\n',
     'sitemap.xml': '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       [...seen].map(url => '  <url><loc>' + esc(url) + '</loc></url>').join('\n') + '\n</urlset>\n',
@@ -146,7 +155,11 @@ async function build(env = process.env) {
 
 function writeSite(out, files) {
   fs.mkdirSync(out, { recursive: true });
-  for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(out, name), text, 'utf8');
+  for (const [name, text] of Object.entries(files)) {
+    const destination = path.join(out, name);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.writeFileSync(destination, text, 'utf8');
+  }
   for (const name of ['home.css', 'island.svg', 'island-night.webp', 'favicon.svg', 'favicon-96.png', 'favicon.ico', 'apple-touch-icon.png', 'og-image.png', SHARE_IMAGE.file, 'icons/icon-192.png', 'icons/icon-512.png', 'images/games/snake-3d-cover.webp']) {
     fs.mkdirSync(path.dirname(path.join(out, name)), { recursive: true });
     fs.copyFileSync(path.join(root, 'assets', name), path.join(out, name));
