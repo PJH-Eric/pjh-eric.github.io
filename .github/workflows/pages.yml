@@ -24,6 +24,8 @@ jobs:
           node-version: '24'
       - run: npm test
       - run: npm run build
+        env:
+          ADSENSE_GAME_AD_SLOT: ${{ vars.ADSENSE_GAME_AD_SLOT }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/site/dist

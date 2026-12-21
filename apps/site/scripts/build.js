@@ -49,6 +49,10 @@ function render(cfg, lobby, lobbyHref = cfg.lobbyUrl) {
   }
   const informationPages = ['about', 'privacy'];
   for (const page of informationPages) seen.add(cfg.siteUrl + page + '/');
+  const gameAdSlot = (process.env.ADSENSE_GAME_AD_SLOT || '').trim();
+  if (gameAdSlot && !/^\d{10}$/.test(gameAdSlot)) throw new Error('ADSENSE_GAME_AD_SLOT 必須是 10 位數廣告單元 ID');
+  const gameMenuAds = fs.readFileSync(path.join(root, 'assets', 'game-menu-ads.js'), 'utf8')
+    .replace("/* ADSENSE_GAME_AD_SLOT */ ''", () => JSON.stringify(gameAdSlot));
   const verification = cfg.googleSiteVerification ? '<meta name="google-site-verification" content="' + esc(cfg.googleSiteVerification) + '">' : '';
   const sitemapUrls = [
     cfg.siteUrl + 'sitemap.xml',
@@ -127,6 +131,7 @@ ${verification}<link rel="canonical" href="${esc(cfg.siteUrl)}"><meta name="robo
     'about/index.html': fs.readFileSync(path.join(root, 'pages', 'about.html'), 'utf8'),
     'privacy/index.html': fs.readFileSync(path.join(root, 'pages', 'privacy.html'), 'utf8'),
     'ads.txt': fs.readFileSync(path.join(root, 'ads.txt'), 'utf8'),
+    'game-menu-ads.js': gameMenuAds,
     'robots.txt': 'User-agent: *\nAllow: /\n\n' + sitemapUrls.map(url => 'Sitemap: ' + url).join('\n') + '\n',
     'sitemap.xml': '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       [...seen].map(url => '  <url><loc>' + esc(url) + '</loc></url>').join('\n') + '\n</urlset>\n',
