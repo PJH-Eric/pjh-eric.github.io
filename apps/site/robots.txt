@@ -21,6 +21,7 @@ Sitemap: https://pjh-eric.github.io/domino-push/sitemap.xml
 Sitemap: https://pjh-eric.github.io/guess-ab/sitemap.xml
 Sitemap: https://pjh-eric.github.io/angel-strategy/sitemap.xml
 Sitemap: https://pjh-eric.github.io/pipe-connect/sitemap.xml
-Sitemap: https://pjh-eric.github.io/merge-zoo/sitemap.xml
+Sitemap: https://pjh-eric.github.io/trace-kids/sitemap.xml
 Sitemap: https://pjh-eric.github.io/schulte-table/sitemap.xml
 Sitemap: https://pjh-eric.github.io/dot-garden/sitemap.xml
+Sitemap: https://pjh-eric.github.io/merge-zoo/sitemap.xml
