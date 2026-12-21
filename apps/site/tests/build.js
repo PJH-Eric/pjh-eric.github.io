@@ -38,6 +38,11 @@ assert.equal(files['ads.txt'].trim(), 'google.com, pub-5503628293995583, DIRECT,
 assert.ok(!files['index.html'].includes('adsbygoogle'));
 assert.ok(files['game-menu-ads.js'].includes('const slot = ' + JSON.stringify((process.env.ADSENSE_GAME_AD_SLOT || '').trim()) + ';'));
 assert.ok(!files['game-menu-ads.js'].includes("'trace-kids':"));
+assert.ok(files['game-menu-ads.js'].includes('const adWidth = 320;'));
+assert.ok(files['game-menu-ads.js'].includes('const adHeight = 50;'));
+assert.ok(files['game-menu-ads.js'].includes('if (placement.clientWidth < adWidth)'));
+assert.ok(!files['game-menu-ads.js'].includes('fullWidthResponsive'));
+assert.ok(!files['game-menu-ads.js'].includes('dataset.adFormat'));
 assert.ok(files['game-menu-ads.js'].includes('data-screen="home"'));
 assert.ok(!files['index.html'].includes('href="' + game.launchUrl + '"'));
 assert.ok(!files['index.html'].includes('src="' + game.imageUrl + '"'));

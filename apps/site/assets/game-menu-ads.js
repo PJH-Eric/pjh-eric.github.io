@@ -32,6 +32,11 @@
       !/^\d{10}$/.test(slot) || !Object.hasOwn(menus, game) || location.hash || !window.IntersectionObserver ||
       [...new URLSearchParams(location.search).keys()].some(key => key !== 'lang')) return;
 
+  const adWidth = 320;
+  const adHeight = 50;
+  const shortLandscape = () => window.innerWidth > window.innerHeight && window.innerHeight < 500;
+  if (shortLandscape()) return;
+
   let menu;
   let placement;
   let ad;
@@ -66,7 +71,7 @@
   }
 
   function removeOnWidthChange() {
-    if (window.innerWidth !== initialWidth) removePlacement();
+    if (window.innerWidth !== initialWidth || shortLandscape()) removePlacement();
   }
 
   function safeDistance() {
@@ -75,7 +80,7 @@
     if (controls.length === 0) return false;
     const top = ad.getBoundingClientRect().top;
     // 回大廳的固定導覽連結與開局控制的用途不同，仍與廣告保持可點擊的安全間隔。
-    return ad.clientWidth >= 200 && controls.every(control => {
+    return ad.clientWidth === adWidth && placement.clientWidth >= adWidth && controls.every(control => {
       const distance = control.matches('a[href*="/game-lobby/"]') ? 48 : 150;
       return top - control.getBoundingClientRect().bottom >= distance;
     });
@@ -120,11 +125,9 @@
     label.style.cssText = 'display:block;font-size:12px;margin-bottom:8px;';
     ad = document.createElement('ins');
     ad.className = 'adsbygoogle';
-    ad.style.cssText = 'display:block;min-height:90px;';
+    ad.style.cssText = 'display:block;margin:0 auto;';
     ad.dataset.adClient = 'ca-pub-5503628293995583';
     ad.dataset.adSlot = slot;
-    ad.dataset.adFormat = 'auto';
-    ad.dataset.fullWidthResponsive = 'true';
     ad.dataset.tagForAgeTreatment = '1';
     const privacy = document.createElement('a');
     privacy.href = 'https://pjh-eric.github.io/privacy/';
@@ -149,6 +152,13 @@
     }
 
     host.append(placement);
+    // 小橫幅放不下就不請求廣告，避免裁切或擠出橫向捲軸。
+    if (placement.clientWidth < adWidth) {
+      removePlacement();
+      return;
+    }
+    ad.style.width = adWidth + 'px';
+    ad.style.height = adHeight + 'px';
     // 真正瀏覽到版位才載入廣告。每次開啟頁面最多送出一次請求。
     intersection = new IntersectionObserver(requestAd, { threshold: 0.1 });
     intersection.observe(ad);
