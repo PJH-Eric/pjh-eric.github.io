@@ -39,6 +39,8 @@
   let requestStarted = false;
   const styleChanges = [];
   const initialWidth = window.innerWidth;
+  const sizes = [[800, 728, 90], [500, 468, 60], [0, 320, 50]];
+  let adWidth;
 
   function visible(element) {
     return element && element.getClientRects().length > 0 &&
@@ -75,7 +77,7 @@
     if (controls.length === 0) return false;
     const top = ad.getBoundingClientRect().top;
     // 回大廳的固定導覽連結與開局控制的用途不同，仍與廣告保持可點擊的安全間隔。
-    return ad.clientWidth >= 200 && controls.every(control => {
+    return ad.clientWidth === adWidth && placement.clientWidth >= adWidth && controls.every(control => {
       const distance = control.matches('a[href*="/game-lobby/"]') ? 48 : 150;
       return top - control.getBoundingClientRect().bottom >= distance;
     });
@@ -120,11 +122,9 @@
     label.style.cssText = 'display:block;font-size:12px;margin-bottom:8px;';
     ad = document.createElement('ins');
     ad.className = 'adsbygoogle';
-    ad.style.cssText = 'display:block;min-height:90px;';
+    ad.style.cssText = 'display:block;margin:0 auto;';
     ad.dataset.adClient = 'ca-pub-5503628293995583';
     ad.dataset.adSlot = slot;
-    ad.dataset.adFormat = 'auto';
-    ad.dataset.fullWidthResponsive = 'true';
     ad.dataset.tagForAgeTreatment = '1';
     const privacy = document.createElement('a');
     privacy.href = 'https://pjh-eric.github.io/privacy/';
@@ -149,6 +149,15 @@
     }
 
     host.append(placement);
+    // 廣告使用實際能放下的橫幅尺寸，不拉伸也不裁切。
+    const size = sizes.find(([breakpoint, width]) => initialWidth >= breakpoint && placement.clientWidth >= width);
+    if (!size) {
+      removePlacement();
+      return;
+    }
+    adWidth = size[1];
+    ad.style.width = adWidth + 'px';
+    ad.style.height = size[2] + 'px';
     // 真正瀏覽到版位才載入廣告。每次開啟頁面最多送出一次請求。
     intersection = new IntersectionObserver(requestAd, { threshold: 0.1 });
     intersection.observe(ad);

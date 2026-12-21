@@ -4,6 +4,8 @@ name: 佈署到 GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   schedule:
     - cron: '0 20 * * *'
   workflow_dispatch:
@@ -27,9 +29,11 @@ jobs:
         env:
           ADSENSE_GAME_AD_SLOT: ${{ vars.ADSENSE_GAME_AD_SLOT }}
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: apps/site/dist
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
