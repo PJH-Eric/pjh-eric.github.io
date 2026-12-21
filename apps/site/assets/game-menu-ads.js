@@ -32,6 +32,11 @@
       !/^\d{10}$/.test(slot) || !Object.hasOwn(menus, game) || location.hash || !window.IntersectionObserver ||
       [...new URLSearchParams(location.search).keys()].some(key => key !== 'lang')) return;
 
+  const adWidth = 320;
+  const adHeight = 50;
+  const shortLandscape = () => window.innerWidth > window.innerHeight && window.innerHeight < 500;
+  if (shortLandscape()) return;
+
   let menu;
   let placement;
   let ad;
@@ -39,8 +44,6 @@
   let requestStarted = false;
   const styleChanges = [];
   const initialWidth = window.innerWidth;
-  const sizes = [[800, 728, 90], [500, 468, 60], [0, 320, 50]];
-  let adWidth;
 
   function visible(element) {
     return element && element.getClientRects().length > 0 &&
@@ -68,7 +71,7 @@
   }
 
   function removeOnWidthChange() {
-    if (window.innerWidth !== initialWidth) removePlacement();
+    if (window.innerWidth !== initialWidth || shortLandscape()) removePlacement();
   }
 
   function safeDistance() {
@@ -149,15 +152,13 @@
     }
 
     host.append(placement);
-    // 廣告使用實際能放下的橫幅尺寸，不拉伸也不裁切。
-    const size = sizes.find(([breakpoint, width]) => initialWidth >= breakpoint && placement.clientWidth >= width);
-    if (!size) {
+    // 小橫幅放不下就不請求廣告，避免裁切或擠出橫向捲軸。
+    if (placement.clientWidth < adWidth) {
       removePlacement();
       return;
     }
-    adWidth = size[1];
     ad.style.width = adWidth + 'px';
-    ad.style.height = size[2] + 'px';
+    ad.style.height = adHeight + 'px';
     // 真正瀏覽到版位才載入廣告。每次開啟頁面最多送出一次請求。
     intersection = new IntersectionObserver(requestAd, { threshold: 0.1 });
     intersection.observe(ad);
