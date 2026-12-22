@@ -23,6 +23,7 @@
     'pipe-connect': '#app[data-screen="home"] .page.home',
     'schulte-table': '#app[data-screen="home"] #scr-home .page.home',
     'dot-garden': '#s-home.active #home-scroll .home',
+    'dice-stamp': '#app[data-screen="home"] .screen.home .home-in',
     'merge-zoo': '#screen[data-screen="home"] .home',
   };
 
