@@ -27,7 +27,8 @@
     "/ultimate-code/",
     "/merge-zoo/",
     "/schulte-table/",
-    "/dot-garden/"
+    "/dot-garden/",
+    "/dice-stamp/"
   ],
   "badMood": {
     "origin": "https://bad-mood-mocha.vercel.app",
