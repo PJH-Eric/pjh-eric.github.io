@@ -29,7 +29,8 @@
     "/schulte-table/",
     "/dot-garden/",
     "/dice-stamp/",
-    "/fruit-slice/"
+    "/fruit-slice/",
+    "/comet-crash/"
   ],
   "badMood": {
     "origin": "https://bad-mood-mocha.vercel.app",
