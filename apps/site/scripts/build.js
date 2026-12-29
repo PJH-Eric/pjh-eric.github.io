@@ -20,6 +20,7 @@ const STANDALONE_GAMES = [
   }
 ];
 
+const GUIDE_IDS = ['flip-match', 'sudoku', 'whack-a-mole', 'fruit-link', 'stair-kids', 'draw-guess', 'bomb-squad', 'pool-duel', 'curling-duel', 'reversi', 'amaze-go', 'maze-roll', 'house-stack', 'snake-3d', 'domino-push', 'guess-ab', 'angel-strategy', 'pipe-connect', 'trace-kids', 'schulte-table', 'dot-garden', 'checkers-3d', 'dice-stamp', 'fruit-slice', 'comet-crash', 'merge-zoo'];
 const root = path.join(__dirname, '..');
 const esc = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -49,6 +50,8 @@ function render(cfg, lobby, lobbyHref = cfg.lobbyUrl) {
   }
   const informationPages = ['about', 'privacy'];
   for (const page of informationPages) seen.add(cfg.siteUrl + page + '/');
+  seen.add(cfg.siteUrl + 'guides/');
+  for (const id of GUIDE_IDS) seen.add(cfg.siteUrl + 'guides/' + id + '/');
   const gameAdSlot = (process.env.ADSENSE_GAME_AD_SLOT || '').trim();
   if (gameAdSlot && !/^\d{10}$/.test(gameAdSlot)) throw new Error('ADSENSE_GAME_AD_SLOT 必須是 10 位數廣告單元 ID');
   const gameMenuAds = fs.readFileSync(path.join(root, 'assets', 'game-menu-ads.js'), 'utf8')
@@ -119,17 +122,41 @@ ${verification}<link rel="canonical" href="${esc(cfg.siteUrl)}"><meta name="robo
         <a class="support-link" href="${SUPPORT_URL}" aria-label="贊助遊戲小小島"><span aria-hidden="true">♥</span> 贊助</a>
       </div>
       <nav class="cover-information" aria-label="網站資訊">
+        <a href="/guides/">遊戲玩法指南</a>
         <a href="/about/">關於小小島與聯絡我們</a>
         <a href="/privacy/">隱私權政策</a>
       </nav>
     </div>
   </main>
+  <section class="site-content">
+    <h2>遊戲小小島是什麼？</h2>
+    <p>遊戲小小島是由 PJH-Eric 開發與維護的免費網頁遊戲網站，收錄益智解謎、反應操作、多人對戰與親子學習等二十多款小遊戲。所有遊戲都不用下載、不用註冊，手機、平板與電腦打開瀏覽器就能玩，適合通勤空檔放鬆、和朋友連線同樂，或陪孩子一起練習專注力與筆順。</p>
+    <h2>有哪些遊戲類型？</h2>
+    <p>喜歡動腦的玩家可以挑戰數獨小學堂、水管接通、箭頭解密與密碼鎖 1A2B，靠邏輯推理一步步解開謎題；想練反應與手速，有打地鼠大亂鬥、疊疊高樓、3D 貪吃蛇與水果切切樂；和朋友同樂則有你畫我猜、黑白棋、撞球對決、冰壺對決等支援線上連線與觀戰的遊戲；親子同樂推薦描描寫字本練習注音與國字筆順，或用翻牌配對碰訓練記憶力。</p>
+    <h2>怎麼開始玩？</h2>
+    <p>點選「進入遊戲大廳」後，可以依分類或名稱搜尋遊戲，每款遊戲都有自己的遊玩頁面與難度選擇。第一次玩某款遊戲，建議先看<a href="/guides/">玩法指南</a>，每款都附操作方式、模式與難度說明、技巧提示與常見問題，看懂規則再上場更順手。部分遊戲提供幼幼班難度與每日挑戰，適合每天花幾分鐘動動腦。</p>
+    <h2>常見問題</h2>
+    <p><strong>需要下載或付費嗎？</strong>不用。遊戲小小島全部遊戲免費、免下載、免註冊，打開瀏覽器即可遊玩。</p>
+    <p><strong>手機可以玩嗎？</strong>可以。遊戲支援手機、平板與電腦的觸控與滑鼠操作，建議使用最新版瀏覽器獲得最佳體驗。</p>
+    <p><strong>可以和朋友一起玩嗎？</strong>多款遊戲支援線上開房間邀請朋友對戰或合作，部分還支援觀戰與聊天室。請勿在暱稱或聊天中填寫真實姓名等個人資料，家長建議陪同孩子使用多人功能。</p>
+    <nav class="site-footer" aria-label="網站資訊">
+      <a href="/game-lobby/">遊戲大廳</a>
+      <a href="/guides/">遊戲玩法指南</a>
+      <a href="/about/">關於小小島與聯絡我們</a>
+      <a href="/privacy/">隱私權政策</a>
+    </nav>
+  </section>
 </body></html>
 `;
   return {
     'index.html': html,
     'about/index.html': fs.readFileSync(path.join(root, 'pages', 'about.html'), 'utf8'),
     'privacy/index.html': fs.readFileSync(path.join(root, 'pages', 'privacy.html'), 'utf8'),
+    'guides/index.html': fs.readFileSync(path.join(root, 'pages', 'guides', 'index.html'), 'utf8'),
+    ...Object.fromEntries(GUIDE_IDS.map(id => [
+      'guides/' + id + '/index.html',
+      fs.readFileSync(path.join(root, 'pages', 'guides', id + '.html'), 'utf8')
+    ])),
     'ads.txt': fs.readFileSync(path.join(root, 'ads.txt'), 'utf8'),
     'game-menu-ads.js': gameMenuAds,
     'robots.txt': 'User-agent: *\nAllow: /\n\n' + sitemapUrls.map(url => 'Sitemap: ' + url).join('\n') + '\n',
