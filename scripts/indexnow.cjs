@@ -7,6 +7,7 @@ const external = process.argv.includes('--bad-mood') ? metadata.badMood : null;
 const origin = external?.origin ?? 'https://pjh-eric.github.io';
 const ownershipKey = external?.key ?? metadata.key;
 const eligiblePath = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?$/;
+const guidePath = /^\/guides(\/[a-z0-9]+(?:-[a-z0-9]+)*\/)$/;
 const blocked = new Set(['/shoot-balloon/', '/bad-mood/', '/admin/', '/api/', '/join/', '/rooms/', '/invite/']);
 const sha = /^[a-f0-9]{64}$/;
 const validKey = /^[a-f0-9]{32,48}$/;
@@ -16,8 +17,10 @@ const keyPath = '/' + ownershipKey + '.txt';
 function candidate(value) {
   try {
     const url = new URL(value);
+    const guide = url.pathname.match(guidePath);
+    const allowed = eligiblePath.test(url.pathname) || (guide && !blocked.has(guide[1]));
     return url.origin === origin && !url.username && !url.password && !url.search && !url.hash &&
-      (external ? url.pathname === '/' : eligiblePath.test(url.pathname) && !blocked.has(url.pathname)) ? url.href : null;
+      (external ? url.pathname === '/' : allowed && !blocked.has(url.pathname)) ? url.href : null;
   } catch { return null; }
 }
 
@@ -38,11 +41,19 @@ function fingerprint(url, html, robots = '') {
 }
 
 function collectCandidates(xml, catalog, publicPaths = metadata.publicPaths) {
+  const sitemap = new Set([...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)]
+    .map(m => candidate(m[1])).filter(Boolean));
+  // Only public sitemap guides for games that also have a published sitemap entry.
+  // Never discover nested/private paths from the registry or static fallback list.
+  const guides = new Set([...sitemap].filter(url => {
+    const guide = new URL(url).pathname.match(guidePath);
+    return guide && sitemap.has(origin + guide[1]);
+  }));
   return [...new Set([
-    ...[...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map(m => m[1]),
-    ...catalog.games.map(g => g.launchUrl),
-    ...publicPaths.map(p => origin + p),
-  ].map(candidate).filter(Boolean))].sort();
+    ...sitemap,
+    ...catalog.games.map(g => g.launchUrl).map(candidate).filter(Boolean),
+    ...publicPaths.map(p => origin + p).map(candidate).filter(Boolean),
+  ].filter(url => !guidePath.test(new URL(url).pathname) || guides.has(url)))].sort();
 }
 
 function changedUrls(before, current) {
