@@ -30,7 +30,8 @@
     "/dot-garden/",
     "/dice-stamp/",
     "/fruit-slice/",
-    "/comet-crash/"
+    "/comet-crash/",
+    "/paint-turf/"
   ],
   "badMood": {
     "origin": "https://bad-mood-mocha.vercel.app",
