@@ -20,7 +20,7 @@ assert.ok(sourceRobots.includes('Sitemap: ' + cfg.siteUrl + 'sitemap.xml'));
 assert.ok(sourceRobots.includes('Sitemap: ' + cfg.lobbyUrl + 'sitemap.xml'));
 assert.ok(sourceRobots.includes('Sitemap: ' + cfg.siteUrl + 'merge-zoo/sitemap.xml'));
 assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'images', 'games', 'snake-3d-cover.webp')));
-assert.equal((files['sitemap.xml'].match(/<loc>/g) || []).length, 33);
+assert.equal((files['sitemap.xml'].match(/<loc>/g) || []).length, 32);
 assert.ok(files['sitemap.xml'].includes(cfg.siteUrl + 'merge-zoo/'));
 assert.ok(files['robots.txt'].includes('Sitemap: ' + cfg.siteUrl + 'sitemap.xml'));
 assert.ok(files['robots.txt'].includes('Sitemap: ' + cfg.lobbyUrl + 'sitemap.xml'));
@@ -39,6 +39,7 @@ assert.ok(files['guides/paint-turf/index.html'].includes('顏料搶地盤玩法�
 assert.ok(files['guides/index.html'].includes('href="/guides/paint-turf/"'));
 assert.ok(!files['sitemap.xml'].includes(cfg.siteUrl + 'guides/merge-zoo/'));
 assert.ok(!files['guides/index.html'].includes('合成動物園'));
+assert.ok(!files['sitemap.xml'].includes('checkers-3d') && !files['guides/index.html'].includes('checkers-3d'));
 assert.ok(files['index.html'].includes('href="/privacy/"'));
 assert.ok(files['index.html'].includes('href="/about/"'));
 assert.ok(files['privacy/index.html'].includes('Google AdSense'));
@@ -86,7 +87,7 @@ if (fs.existsSync(local)) {
   const lobby = JSON.parse(fs.readFileSync(local, 'utf8'));
   const actual = render(cfg, lobby);
   assert.equal(sourceRobots.replace(/\r\n/g, '\n'), actual['robots.txt']);
-  assert.equal((actual['sitemap.xml'].match(/<loc>/g) || []).length, lobby.games.length + 32);
+  assert.equal((actual['sitemap.xml'].match(/<loc>/g) || []).length, lobby.games.length + 31);
   assert.equal((actual['robots.txt'].match(/^Sitemap:/gm) || []).length, lobby.games.length + 3);
   assert.ok(actual['sitemap.xml'].includes(cfg.siteUrl + 'merge-zoo/'));
   assert.ok(actual['robots.txt'].includes('Sitemap: ' + cfg.siteUrl + 'merge-zoo/sitemap.xml'));

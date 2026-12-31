@@ -20,7 +20,7 @@ const STANDALONE_GAMES = [
   }
 ];
 
-const GUIDE_IDS = ['flip-match', 'sudoku', 'whack-a-mole', 'fruit-link', 'stair-kids', 'draw-guess', 'bomb-squad', 'pool-duel', 'curling-duel', 'reversi', 'amaze-go', 'maze-roll', 'house-stack', 'snake-3d', 'domino-push', 'guess-ab', 'angel-strategy', 'pipe-connect', 'trace-kids', 'schulte-table', 'dot-garden', 'checkers-3d', 'dice-stamp', 'fruit-slice', 'comet-crash', 'paint-turf'];
+const GUIDE_IDS = ['flip-match', 'sudoku', 'whack-a-mole', 'fruit-link', 'stair-kids', 'draw-guess', 'bomb-squad', 'pool-duel', 'curling-duel', 'reversi', 'amaze-go', 'maze-roll', 'house-stack', 'snake-3d', 'domino-push', 'guess-ab', 'angel-strategy', 'pipe-connect', 'trace-kids', 'schulte-table', 'dot-garden', 'dice-stamp', 'fruit-slice', 'comet-crash', 'paint-turf'];
 const root = path.join(__dirname, '..');
 const esc = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
